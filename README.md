@@ -32,3 +32,5 @@ The versions and configurations of the following libraries have not yet been fin
 - React Hook Form
 
 Their latest stable versions and compatibility will be verified before implementation in their respective phases.
+
+## This project is just for practice purpose
