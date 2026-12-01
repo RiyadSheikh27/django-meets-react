@@ -1,10 +1,14 @@
 import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Link, NavLink } from "react-router";
+import { toast } from "sonner";
 
 import Button from "@/components/common/Button";
 import Container from "@/components/layout/Container";
+import { SUCCESS_MESSAGES } from "@/constants/messages";
 import { ROUTES } from "@/constants/routes";
 import { BUTTON_SIZE, BUTTON_VARIANT } from "@/constants/ui";
+import { logoutThunk, selectUser } from "@/features/auth/authSlice";
 import { cn } from "@/utils/cn";
 
 // নেভিগেশন লিংক ডেটা হিসেবে রাখলাম: নতুন লিংক যোগ করতে এক লাইন
@@ -60,8 +64,19 @@ function Header() {
   const closeMenu = () => setIsMenuOpen(false);
 
   // সাময়িক: M3-তে সত্যিকারের logout আসবে
-  const handleLogout = () => {
-    console.log("Logout (পরে বানাব)");
+  const dispatch = useDispatch();
+  // আসল ব্যবহারকারী Redux থেকে (আর হার্ডকোড করা "Abdur Rahim" নয়)
+  const user = useSelector(selectUser);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    // logoutThunk কখনও ব্যর্থ হয় না (সার্ভারের ব্যর্থতা ভেতরে সামলানো), তাই try/catch লাগে না।
+    // এটা শেষ হলে isAuthenticated মিথ্যা হয়, আর ProtectedRoute নিজেই লগইনে পাঠায়।
+    // Header তখন মুছে যাবে, তাই isLoggingOut আর false করছি না
+    await dispatch(logoutThunk());
+    // toast global, Header না থাকলেও দেখা যায়
+    toast.success(SUCCESS_MESSAGES.LOGOUT);
   };
 
   return (
@@ -87,11 +102,12 @@ function Header() {
 
         {/* ডেস্কটপে ব্যবহারকারীর নাম ও Logout (নামটা M2-এর পর Redux থেকে আসবে) */}
         <div className="hidden items-center gap-3 md:flex">
-          <span className="text-sm text-content-muted">Abdur Rahim</span>
+          <span className="text-sm text-content-muted">{user?.full_name}</span>
           <Button
             size={BUTTON_SIZE.SM}
             variant={BUTTON_VARIANT.SECONDARY}
             onClick={handleLogout}
+            isLoading={isLoggingOut}
           >
             Logout
           </Button>
@@ -133,7 +149,7 @@ function Header() {
             </nav>
             <div className="flex items-center justify-between border-t border-line pt-3">
               <span className="text-sm text-content-muted">Abdur Rahim</span>
-              <Button variant={BUTTON_VARIANT.SECONDARY} onClick={handleLogout}>
+              <Button variant={BUTTON_VARIANT.SECONDARY} onClick={handleLogout} isLoading={isLoggingOut}>
                 Logout
               </Button>
             </div>
